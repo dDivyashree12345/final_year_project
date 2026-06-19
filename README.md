@@ -63,18 +63,7 @@ Usage
 Record Your Voice: Click on the 'Record' button to start capturing your voice through the microphone.
 Upload Audio File: Use the upload feature to analyze pre-recorded audio files.
 View Results: The detected emotion will be displayed with an emoji for better visualization.
+
 Contributing
-[recorded_audio.wav](https://github.com/user-attachments/files/29142467/recorded_audio.wav)
-
-
-
-[model_training_20260423194923.py](https://github.com/user-attachments/files/29142456/model_training_20260423194923.py)
-[model_training_20260423194922.py](https://github.com/user-attachments/files/29142454/model_training_20260423194922.py)
-[model_training_20260423194841.py](https://github.com/user-attachments/files/29142449/model_training_20260423194841.py)
-[model_evaluate_20260423195615.py](https://github.com/user-attachments/files/29142448/model_evaluate_20260423195615.py)
-[model_evaluate_20260423194920.py](https://github.com/user-attachments/files/29142446/model_evaluate_20260423194920.py)
-[model_training.py](https://github.com/user-attachments/files/29142413/model_training.py)
-[model_evaluate.py](https://github.com/user-attachments/files/29142404/model_evaluate.py)
-
 
 Contributions are welcome! Please feel free to submit a Pull Request or report any issues.
