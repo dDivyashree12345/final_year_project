@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel - Registered Users</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #141e30, #243b55);
+    color: white;
+}
+
+.container {
+    width: 80%;
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+h2 {
+    text-align: center;
+    color: #00c6ff;
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+th {
+    background-color: rgba(0, 198, 255, 0.2);
+    color: #00c6ff;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 30px;
+    color: #ccc;
+    font-style: italic;
+}
+
+.back-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #00c6ff;
+    color: #141e30;
+    text-decoration: none;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    transition: background 0.3s;
+}
+
+.back-btn:hover {
+    background: #0072ff;
+    color: white;
+}
+</style>
+</head>
+<body>
+<div style="position: absolute; top: 20px; left: 20px; z-index: 9999;">
+    <button onclick="window.location.href='/'" style="padding: 10px 20px; background: rgba(255,255,255,0.2); border: none; border-radius: 20px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">🏠 Home</button>
+</div>
+
+<div class="container">
+    <div style="display: flex; justify-content: space-between;">
+        <a href="/login" class="back-btn">← Back to App</a>
+    </div>
+    <h2>Registered Users</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Email Address</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Gender</th>
+                <th>Occupation</th>
+                <th>Registration Date & Time</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if users and users|length > 0 %}
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.name | default('N/A', true) }}</td>
+                    <td>{{ user.phone | default('N/A', true) }}</td>
+                    <td>{{ user.gender | default('N/A', true) }}</td>
+                    <td>{{ user.occupation | default('N/A', true) }}</td>
+                    <td>{{ user.timestamp }}</td>
+                    <td>
+                        <button onclick="resendEmail('{{ user.email }}', this)" style="background-color: #00c6ff; color: #141e30; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: 'Segoe UI'; margin-right: 5px;">✉️ Send Mail</button>
+                        <button onclick="deleteUser('{{ user.email }}')" style="background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: 'Segoe UI';">Cancel</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="7" class="empty-message">No users have registered yet.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function deleteUser(email) {
+    if(confirm("Are you sure you want to cancel the registration for " + email + "?")) {
+        fetch('/delete_user', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: email})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.error) alert("Error: " + data.error);
+            else {
+                window.location.reload();
+            }
+        })
+        .catch(err => console.error(err));
+    }
+}
+
+function resendEmail(email, btn) {
+    const oldText = btn.innerText;
+    btn.innerText = "⏳...";
+    btn.disabled = true;
+
+    fetch('/resend_email', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email: email})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.error) alert("Error: " + data.error);
+        else alert(data.message);
+    })
+    .catch(err => {
+        console.error(err);
+        alert("An error occurred while sending.");
+    })
+    .finally(() => {
+        btn.innerText = oldText;
+        btn.disabled = false;
+    });
+}
+</script>
+
+</body>
+</html>

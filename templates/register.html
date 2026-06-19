@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+
+<style>
+#toast {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 10px;
+    padding: 15px;
+    position: fixed;
+    z-index: 1000;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+}
+
+#toast.show {
+    visibility: visible;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+@keyframes fadein {
+    from {bottom: 0; opacity: 0;}
+    to {bottom: 30px; opacity: 1;}
+}
+
+@keyframes fadeout {
+    from {bottom: 30px; opacity: 1;}
+    to {bottom: 0; opacity: 0;}
+}
+body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    background: linear-gradient(to right, #141e30, #243b55);
+    color: white;
+}
+
+.container {
+    width: 350px;
+    margin: 100px auto;
+    padding: 30px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    text-align: center;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    background: #00c6ff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0072ff;
+    color: white;
+}
+#loader {
+    margin-top: 10px;
+    color: #00c6ff;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div style="position: absolute; top: 20px; left: 20px; z-index: 9999;">
+    <button onclick="window.location.href='/'" style="padding: 10px 20px; background: rgba(255,255,255,0.2); border: none; border-radius: 20px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">🏠 Home</button>
+</div>
+
+<div class="container">
+<h2>Register</h2>
+
+<div id="loader" style="display:none;">⏳ Processing...</div>
+<p id="message" style="margin-top:10px; font-weight:bold;"></p>
+<form id="register-form" autocomplete="off">
+<input type="text" id="register-name" placeholder="Full Name" required autocomplete="off">
+<input type="email" id="register-email" placeholder="Email" required autocomplete="off">
+<input type="tel" id="register-phone" placeholder="Phone Number" required autocomplete="off">
+<select id="register-gender" required style="width: 90%; padding: 10px; margin: 10px; border-radius: 10px; border: none; background: white; color: black; font-family: 'Segoe UI'; font-size: 13.3333px;" autocomplete="off">
+  <option value="" disabled selected>Select Gender</option>
+  <option value="Male">Male</option>
+  <option value="Female">Female</option>
+  <option value="Other">Other</option>
+</select>
+<input type="text" id="register-occupation" placeholder="Occupation" required autocomplete="off">
+<input type="password" id="register-password" placeholder="Password" required autocomplete="new-password">
+
+<button type="submit">Register</button>
+</form>
+
+<p>Already have account?</p>
+<button onclick="location.href='/login'">Login</button>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAxbGhlKrzc33viDJrLXN7SVQLlhGIKrfw",
+  authDomain: "speech-38f25.firebaseapp.com",
+  projectId: "speech-38f25",
+  storageBucket: "speech-38f25.appspot.com",
+  messagingSenderId: "293802928266",
+  appId: "1:293802928266:web:d51e61a94e2238f771e573"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// REGISTER FUNCTION
+document.getElementById("register-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.getElementById("loader").style.display = "block";
+    const name = document.getElementById("register-name").value;
+    const email = document.getElementById("register-email").value;
+    const phone = document.getElementById("register-phone").value;
+    const gender = document.getElementById("register-gender").value;
+    const occupation = document.getElementById("register-occupation").value;
+    const password = document.getElementById("register-password").value;
+
+    createUserWithEmailAndPassword(auth, email, password)
+    .then((userCredential) => {
+        // Call our custom backend to send a Welcome email
+        fetch('/send_welcome_email', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email: email, name: name, phone: phone, gender: gender, occupation: occupation, password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.error) {
+                console.error("Email Error:", data.error);
+            }
+            document.getElementById("message").style.color = "lightgreen";
+            document.getElementById("message").innerText = "✅ Registration Successful! A welcome email has been sent. Redirecting...";
+
+            setTimeout(() => {
+                window.location.href = "/login";
+            }, 2000);
+        })
+        .catch(err => {
+            console.error("Fetch error:", err);
+            document.getElementById("message").style.color = "lightgreen";
+            document.getElementById("message").innerText = "✅ Registration Successful! Redirecting...";
+            
+            setTimeout(() => {
+                window.location.href = "/login";
+            }, 2000);
+        });
+    })
+    .catch((error) => {
+        if (error.code === 'auth/email-already-in-use') {
+            import('https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js').then((module) => {
+                module.signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    fetch('/send_welcome_email', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ email: email, name: name, phone: phone, gender: gender, occupation: occupation, password: password })
+                    }).then(() => {
+                        document.getElementById("message").style.color = "lightgreen";
+                        document.getElementById("message").innerText = "✅ Account found & updated! Redirecting...";
+                        setTimeout(() => { window.location.href = "/login"; }, 2000);
+                    });
+                })
+                .catch((signInError) => {
+                    document.getElementById("loader").style.display = "none";
+                    document.getElementById("message").style.color = "red";
+                    document.getElementById("message").innerText = "❌ Email already in use. Please login with correct password.";
+                });
+            });
+        } else {
+            document.getElementById("loader").style.display = "none";
+            document.getElementById("message").style.color = "red";
+            document.getElementById("message").innerText = "❌ " + error.message;
+        }
+    });
+});
+function showToast(message, color = "#333") {
+    const toast = document.getElementById("toast");
+    toast.innerText = message;
+    toast.style.background = color;
+    toast.className = "show";
+
+    setTimeout(() => {
+        toast.className = toast.className.replace("show", "");
+    }, 3000);
+}
+</script>
+<div id="toast"></div>
+</body>
+</html>

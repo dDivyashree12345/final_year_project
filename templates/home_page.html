@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Speech Emotion Recognition</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* TOP RIGHT BUTTONS */
+.top-right {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+}
+
+.top-right button {
+    padding: 10px 20px;
+    margin-left: 10px;
+    border: none;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.9);
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.top-right button:hover {
+    background: #00c6ff;
+    color: white;
+}
+
+/* CENTER CONTENT */
+.center {
+    text-align: center;
+    margin-top: 200px;
+}
+
+.center h1 {
+    font-size: 50px;
+    letter-spacing: 2px;
+}
+
+.center p {
+    font-size: 20px;
+    opacity: 0.8;
+}
+
+/* START BUTTON */
+.start-btn {
+    margin-top: 30px;
+    padding: 15px 40px;
+    border-radius: 30px;
+    border: none;
+    font-size: 20px;
+    background: #00c6ff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.start-btn:hover {
+    background: #0072ff;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-right">
+    <button onclick="location.href='/login?redirect=admin'">Admin Login</button>
+    <button onclick="location.href='/register'">Register</button>
+    <button onclick="location.href='/login?redirect=dashboard'">User Login</button>
+</div>
+
+<div class="center">
+    <h1>Speech Emotion Recognition</h1>
+    <p>Welcome to the System</p>
+</div>
+
+</body>
+</html>

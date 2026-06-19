@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+
+#toast {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 10px;
+    padding: 15px;
+    position: fixed;
+    z-index: 1000;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+}
+
+#toast.show {
+    visibility: visible;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+@keyframes fadein {
+    from {bottom: 0; opacity: 0;}
+    to {bottom: 30px; opacity: 1;}
+}
+
+@keyframes fadeout {
+    from {bottom: 30px; opacity: 1;}
+    to {bottom: 0; opacity: 0;}
+}
+body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    background: linear-gradient(to right, #141e30, #243b55);
+    color: white;
+}
+
+.container {
+    width: 350px;
+    margin: 100px auto;
+    padding: 30px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    text-align: center;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    background: #00c6ff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0072ff;
+    color: white;
+}
+#loader {
+    margin-top: 10px;
+    color: #00c6ff;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div style="position: absolute; top: 20px; left: 20px; z-index: 9999;">
+    <button onclick="window.location.href='/'" style="padding: 10px 20px; background: rgba(255,255,255,0.2); border: none; border-radius: 20px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">🏠 Home</button>
+</div>
+
+<div class="container">
+<h2>Login</h2>
+<div id="loader" style="display:none;">⏳ Processing...</div>
+<p id="message" style="margin-top:10px; font-weight:bold;"></p>
+<form id="login-form" autocomplete="off">
+<input type="email" id="login-email" placeholder="Email" required autocomplete="off">
+<input type="password" id="login-password" placeholder="Password" required autocomplete="new-password">
+
+<button type="submit">Login</button>
+</form>
+
+<div id="register-section">
+<p>Don't have account?</p>
+<button onclick="location.href='/register'">Register</button>
+</div>
+</div>
+
+<!-- 🔥 FIREBASE LOGIN SCRIPT -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAxbGhlKrzc33viDJrLXN7SVQLlhGIKrfw",
+  authDomain: "speech-38f25.firebaseapp.com",
+  projectId: "speech-38f25",
+  storageBucket: "speech-38f25.appspot.com",
+  messagingSenderId: "293802928266",
+  appId: "1:293802928266:web:d51e61a94e2238f771e573"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// LOGIN FUNCTION
+document.getElementById("login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.getElementById("loader").style.display = "block";
+
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
+
+    signInWithEmailAndPassword(auth, email, password)
+    .then((userCredential) => {
+
+    document.getElementById("message").style.color = "lightgreen";
+    document.getElementById("message").innerText = "✅ Login Successful! Redirecting...";
+
+    sessionStorage.setItem("userEmail", userCredential.user.email);
+
+    // Check where to redirect based on the URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const redirectUrl = urlParams.get('redirect') === 'admin' ? '/admin' : '/dashboard';
+
+    setTimeout(() => {
+        window.location.href = redirectUrl;
+    }, 1000);
+
+})
+.catch((error) => {
+    document.getElementById("message").style.color = "red";
+    document.getElementById("message").innerText = "❌ Invalid email or password!";
+});
+});
+function showToast(message, color = "#333") {
+    const toast = document.getElementById("toast");
+    toast.innerText = message;
+    toast.style.background = color;
+    toast.className = "show";
+
+    setTimeout(() => {
+        toast.className = toast.className.replace("show", "");
+    }, 3000);
+}
+
+window.addEventListener('DOMContentLoaded', (event) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('redirect') === 'admin') {
+        document.getElementById('register-section').style.display = 'none';
+    }
+});
+</script>
+<div id="toast"></div>
+</body>
+</html>
